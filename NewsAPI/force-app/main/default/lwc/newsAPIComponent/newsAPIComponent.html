@@ -1,0 +1,119 @@
+<template>
+    <!-- Search Bar -->
+    <div class="search-container slds-p-around_medium slds-grid slds-grid_vertical-align-end">
+        <div class="slds-col slds-size_3-of-4 slds-p-right_small">
+            <lightning-input
+                type="text"
+                label="Search News"
+                placeholder="Enter a keyword to search news..."
+                value={keyword}
+                onchange={handleKeywordChange}
+                onkeypress={handleKeyPress}>
+            </lightning-input>
+        </div>
+        <div class="slds-col slds-size_1-of-4">
+            <lightning-button
+                variant="brand"
+                label="Search"
+                icon-name="utility:search"
+                onclick={handleSearch}>
+            </lightning-button>
+        </div>
+    </div>
+
+    <template if:true={isReadyToShow}>
+        <!--container-->
+        <div class="container slds-p-horizontal_x-small">
+          <div class="slds-grid slds-gutters slds-wrap justify-center">
+             <template for:each={newsByKeywordFiltered} for:item="item">
+               <lightning-card class="card slds-p-bottom_x-small" key={item.id}>
+                  <!--header-->
+                   <div class="slds-card__header slds-grid" >
+                      <header class="slds-media slds-media_center slds-has-flexi-truncate slds-p-horizontal_small" >
+                        <div class=" slds-size_1-of-6">
+                          <span class="slds-icon_container slds-icon-standard-account" title={item.name}>
+                            <lightning-icon icon-name="standard:news"></lightning-icon>
+                            <span class="slds-assistive-text">{item.name}</span>
+                          </span>
+                        </div>
+                        <div class="slds-media__body slds-size_4-of-6">
+                          <h2 class="slds-card__header-title">
+                            <a href={item.url} class="slds-card__header-link slds-truncate" title={item.name} target="_blank">
+                              <span>{item.name}</span>
+                            </a>
+                          </h2>
+                        </div>
+                        <div class="slds-size_1-of-6">
+                          <lightning-button  class="button" variant="neutral" onclick={handleShowModal} data-item={item.id} title="+"  label="+" ></lightning-button>
+                        </div>
+                      </header>
+                    </div>
+                    <!--end of header-->
+                    <div class="card__body slds-p-around_small">
+                      <h4 class="card__title">{item.title}</h4>
+                      <!--badges-->
+                      <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_1-of-3">
+                          <lightning-badge class="badge slds-truncate" label={item.name} icon-name="standard:email"></lightning-badge>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3">
+                          <lightning-badge class="badge slds-truncate" label={item.date} icon-name="standard:event"></lightning-badge>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3">
+                          <lightning-badge class="badge slds-truncate" label={item.author} icon-name="standard:user"> </lightning-badge>
+                        </div>
+                      </div>
+                      <!--end of badges-->
+                    </div>
+                    <div class="card__img-container slds-p-around_small">
+                      <img class="card__img" src={item.urlToImage} />
+                    </div>
+                    <footer class="slds-card__footer">
+                      <a href={selectedNews.url} target="_blank" title="Read complete" label="Read complete"><span>Read complete</span> </a>
+                    </footer>
+                </lightning-card>
+             </template>
+           </div>
+        </div>
+      <!--modal section-->
+      <template lwc:if={showModal}>
+          <section
+                role="dialog"
+                tabindex="-1"
+                aria-labelledby="modal-heading-01"
+                aria-modal="true"
+                aria-describedby="modal-content-id-1"
+                class="slds-modal slds-fade-in-open"
+            >
+            <div class="slds-modal__container">
+              <header class="slds-modal__header">
+                <button
+                  class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeModal}>
+                  <lightning-icon icon-name="utility:close" alternative-text="Close Modal" variant="inverse" size="small"></lightning-icon>
+                </button>
+                <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">{selectedNews.title}</h2>
+              </header>
+                  <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1" >
+                    <img src={selectedNews.urlToImage} />
+                    <div>
+                        <lightning-badge class="badge" label={selectedNews.name} icon-name="standard:email" ></lightning-badge> | <lightning-badge class="badge" label={selectedNews.date} icon-name="standard:event"></lightning-badge> | <lightning-badge class="badge" label={selectedNews.author} icon-name="standard:user"> </lightning-badge>
+                    </div>
+                    <br/>
+                    <p class="content">
+                      {selectedNews.content}
+                    </p>
+                    <br/>
+                    <div class="modal-footer" >
+                      <a href={selectedNews.url} target="_blank" title="Read complete" label="Read complete">Read complete</a>
+                    </div>
+                  </div>
+            </div>
+          </section>
+          <div class="slds-backdrop slds-backdrop_open"></div>
+          <!--END OF MODAL-->
+      </template>
+    </template>
+        <template if:false={isReadyToShow}>
+          <lightning-spinner alternative-text="Loading" size="small" variant="brand" class="slds-is-fixed"></lightning-spinner>
+        </template>
+</template>
